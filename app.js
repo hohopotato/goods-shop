@@ -34,16 +34,19 @@ async function drawMenu() {
   if (user) nav.append(link('orders.html', '내 결제'));
   if (isAdmin(user)) nav.append(link('admin.html', '관리자'));
   if (user) {
-    const out = el('button', { type: 'button', textContent: '로그아웃' });
+    const out = el('button', { type: 'button', className: 'logout', textContent: '로그아웃' });
     out.onclick = async () => {
       await db.auth.signOut({ scope: 'local' });
       location.href = 'index.html';
     };
     nav.append(out);
   } else {
-    nav.append(link('login.html', '로그인'));
+    const login = link('login.html', '로그인');
+    login.className = 'login';
+    nav.append(login);
   }
-  $('header').append(el('a', { href: 'index.html', className: 'logo', textContent: '굿즈샵' }), nav);
+  $('header').append(el('div', { className: 'bar' },
+    el('a', { href: 'index.html', className: 'logo', textContent: '굿즈샵' }), nav));
 }
 drawMenu();
 

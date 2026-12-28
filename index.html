@@ -18,10 +18,12 @@
     <div id="products"></div>
   </main>
   <script type="module">
-    async function buy(product, button) {
+    // note: 누른 버튼 바로 아래의 안내 문구
+    async function buy(product, button, note) {
+      note.textContent = '';
       const user = await getUser();
       if (!user) { location.href = 'login.html'; return; }
-      if (!TOSS_CLIENT_KEY) { showMessage('결제를 준비 중입니다.'); return; }
+      if (!TOSS_CLIENT_KEY) { note.textContent = '아직 결제를 준비 중입니다.'; return; }
       button.disabled = true;
       try {
         const payment = TossPayments(TOSS_CLIENT_KEY).payment({ customerKey: user.id });
@@ -37,13 +39,9 @@
           failUrl: new URL('success.html', location.href).href,
         });
       } catch (e) {
-        showMessage(e.code === 'USER_CANCEL' ? '결제를 취소했습니다.' : '결제창을 열지 못했습니다. 다시 시도해 주세요.');
+        note.textContent = e.code === 'USER_CANCEL' ? '결제를 취소했습니다.' : '결제창을 열지 못했습니다. 다시 시도해 주세요.';
       }
       button.disabled = false;
-    }
-    function showMessage(text) {
-      $('message').textContent = text;
-      $('message').scrollIntoView({ block: 'center' });
     }
 
     const { data, error } = await db.from('products').select('*').order('id');
@@ -51,12 +49,14 @@
     for (const product of data ?? []) {
       const button = el('button', { type: 'button', textContent: '구매하기' });
       button.setAttribute('aria-label', product.name + ' 구매하기');
-      button.onclick = () => buy(product, button);
+      const note = el('p', { className: 'buy-note' });
+      note.setAttribute('role', 'status');
+      button.onclick = () => buy(product, button, note);
       $('products').append(el('article', {},
         el('img', { loading: 'lazy', alt: '', src: product.image_url }),
         el('h2', { textContent: product.name }),
         el('p', { className: 'price', textContent: won(product.price) }),
-        button));
+        button, note));
     }
   </script>
 </body>
