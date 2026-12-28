@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>로그인 / 회원가입</h1>
+    <form id="form">
+      <label for="email">이메일</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">비밀번호 (6자 이상)</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+      <button name="action" value="login">로그인</button>
+      <button name="action" value="signup" class="sub">회원가입</button>
+      <p id="message" role="alert"></p>
+    </form>
+  </main>
+  <script type="module">
+    const errors = {
+      invalid_credentials: '이메일 또는 비밀번호가 맞지 않습니다.',
+      user_already_exists: '이미 가입된 이메일입니다. 로그인해 주세요.',
+      email_exists: '이미 가입된 이메일입니다. 로그인해 주세요.',
+      weak_password: '비밀번호가 너무 쉽습니다. 6자 이상으로 정해 주세요.',
+      email_address_invalid: '사용할 수 없는 이메일입니다.',
+      over_request_rate_limit: '시도가 너무 많습니다. 잠시 후 다시 해주세요.',
+    };
+    $('form').onsubmit = async (event) => {
+      event.preventDefault();
+      const input = { email: $('email').value.trim(), password: $('password').value };
+      const signup = event.submitter?.value === 'signup';
+      $('message').textContent = '처리 중입니다.';
+      const { data, error } = signup ? await db.auth.signUp(input) : await db.auth.signInWithPassword(input);
+      if (error) {
+        $('message').textContent = errors[error.code] ?? '처리하지 못했습니다. 다시 시도해 주세요.';
+        return;
+      }
+      location.href = isAdmin(data.user) ? 'admin.html' : 'index.html';
+    };
+  </script>
+</body>
+</html>

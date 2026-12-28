@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내 결제 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>내 결제 내역</h1>
+    <p id="message" role="status">불러오는 중입니다.</p>
+    <div id="list"></div>
+  </main>
+  <script type="module">
+    const user = await getUser();
+    if (user) showPayments(user.id, false);
+    else location.replace('login.html');
+  </script>
+</body>
+</html>

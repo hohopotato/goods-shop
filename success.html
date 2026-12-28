@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>결제 결과 | 굿즈샵</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1 id="title">결제 확인 중</h1>
+    <p id="message" role="status">창을 닫지 말고 잠시만 기다려 주세요.</p>
+    <p class="links"><a class="button" href="orders.html">내 결제 보기</a> <a class="button sub" href="index.html">상품 더 보기</a></p>
+  </main>
+  <script type="module">
+    function show(title, message) {
+      $('title').textContent = title;
+      $('message').textContent = message;
+    }
+    const q = new URLSearchParams(location.search);
+    if (!q.has('paymentKey')) {
+      // 결제 취소 또는 실패로 돌아온 경우
+      const canceled = q.get('code') === 'PAY_PROCESS_CANCELED';
+      show(canceled ? '결제를 취소했습니다' : '결제하지 못했습니다', '결제된 금액은 없습니다. 상품 페이지에서 다시 구매할 수 있습니다.');
+    } else if (!(await getUser())) {
+      show('로그인이 필요합니다', '로그인한 뒤 다시 구매해 주세요.');
+    } else {
+      const { data, error } = await db.functions.invoke('confirm-payment', {
+        body: { productId: Number(q.get('productId')), orderId: q.get('orderId'), paymentKey: q.get('paymentKey') },
+      });
+      const result = error ? await error.context?.json?.().catch(() => null) : data;
+      if (result?.ok) show('결제가 완료되었습니다', '내 결제에서 내역을 확인할 수 있습니다.');
+      else show('결제를 확인하지 못했습니다', result?.message ?? '인터넷 연결을 확인하고 새로고침해 주세요.');
+    }
+  </script>
+</body>
+</html>
