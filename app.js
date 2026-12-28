@@ -2,7 +2,7 @@
 // 아래 값들은 공개해도 되는 키입니다. 시크릿 키는 절대 여기에 넣지 마세요.
 const SUPABASE_URL = 'https://ggtlpcqsqptfajanrxue.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Z6u2WDvB3yYxc6oLzM3kCw_sACMLapy';
-const TOSS_CLIENT_KEY = ''; // test_ck_ 로 시작하는 토스 클라이언트 키
+const TOSS_CLIENT_KEY = 'test_ck_c19HND2KWhcs7oPHzOA8AcLC4EnagYlMPV'; // 토스 클라이언트 키 (테스트)
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
